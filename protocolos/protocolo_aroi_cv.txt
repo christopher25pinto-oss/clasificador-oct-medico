@@ -1,0 +1,52 @@
+PROTOCOLO - VALIDACION CRUZADA POR PACIENTE EN AROI (etapa 2)
+Fecha de redaccion: 23/10/2026   (escribir ANTES de entrenar nada)
+Revisado con: Dr. Joel ____________   Fecha: 23/10/2026
+
+1. PREGUNTA
+   Un segmentador preentrenado con mascaras de lesion (etapa 1) mejora la localizacion
+   del clasificador en la lesion, comparado con el mismo modelo sin esa etapa?
+
+2. DATOS
+   23 pacientes de AROI (train + val + test oficiales juntos), 5 grupos (folds) por paciente.
+   Los grupos salen de crear_folds_aroi.py (semilla ____). Un paciente nunca esta en
+   entrenamiento y evaluacion a la vez. Cortes con lesion: fraccion >= 0.2%.
+   NOTA: en esta validacion los pacientes del AROI "test" oficial entran a entrenar en
+   otros folds. Los resultados anteriores en AROI test son otro experimento y no se mezclan.
+
+3. PROCEDIMIENTO (para cada fold k)
+   a) Etapa 1: entrenar el segmentador SOLO con los pacientes que no estan en el fold k
+      (2 de ellos como validacion, segun val_por_fold.csv).
+   b) Etapa 2: clasificador con el encoder de esa etapa 1.
+   c) Evaluar SOLO en los pacientes del fold k.
+   d) Comparacion: modelo base (v2_todo / v2_control), que nunca vio AROI, evaluado en
+      los mismos pacientes del fold k.
+
+4. MEDIDAS
+   Principal:  porcentaje de cortes con punto maximo del Grad-CAM dentro de la lesion.
+   Secundarias: enriquecimiento del Grad-CAM; porcentaje CNV o AMD; CNV solo.
+   Intervalo de confianza 95%: remuestreo de PACIENTES (23 en total, fuera de muestra).
+
+5. REGLA ANTES DE VER RESULTADOS
+   Diferencia minima de interes (punto maximo): ______ puntos porcentuales.
+   Se considera mejora si el limite inferior del IC95% de la diferencia (etapa 2 menos base) es > 0.
+   Si el IC incluye 0: resultado no concluyente (se reporta igual).
+
+6. SEMILLAS
+   Semillas por rama: ______ (se reportan todas, favorables o no).
+	Revisado con: pendiente (no estuvo disponible)
+
+7. REGLAS GENERALES (se mantienen)
+   La primera corrida oficial es la oficial. Todo analisis agregado despues de ver
+   resultados se marca como EXPLORATORIO. No se descartan folds ni semillas.
+
+8. LIMITES YA CONOCIDOS
+   Un solo escaner (Cirrus) y solo AMD neovascular: no evalua cambio de escaner ni especificidad.
+
+Anotaciones posteriores (con fecha):
+C:\Users\USER\Descargas>py -3.12 cv_aroi.py preparar
+fold 0: etapa 1 train 705 cortes / 17 pacientes | val 184 / 2 | reservado 216 / 4
+fold 1: etapa 1 train 778 cortes / 16 pacientes | val 118 / 2 | reservado 209 / 5
+fold 2: etapa 1 train 822 cortes / 16 pacientes | val 64 / 2 | reservado 219 / 5
+fold 3: etapa 1 train 797 cortes / 17 pacientes | val 80 / 2 | reservado 228 / 4
+fold 4: etapa 1 train 782 cortes / 16 pacientes | val 90 / 2 | reservado 233 / 5
+

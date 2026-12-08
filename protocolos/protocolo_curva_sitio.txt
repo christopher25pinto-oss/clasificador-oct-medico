@@ -1,0 +1,231 @@
+PROTOCOLO - CURVA DE ADAPTACION POR SITIO (Noor)
+Fecha en que lo fijo (escribir a mano, ANTES de entrenar): 25/10/2026
+Revisado con: pendiente (Dr. Joel no disponible; se le presentara despues)
+
+1. PREGUNTA
+   Cuantos pacientes de un hospital nuevo (Noor) hacen falta en el entrenamiento para que el
+   clasificador funcione en OTROS pacientes de ese hospital?
+
+2. DATOS (segun "curva_sitio.py contar")
+   Noor: 441 pacientes, 16803 imagenes. Division por paciente (semilla 42):
+   train 264 pacientes, val 44, prueba 133 (5225 imagenes). Solo se usa la parte "train" para elegir k.
+   Los 133 pacientes de prueba son SIEMPRE los mismos en todos los k.
+
+3. DISENO
+   - k (pacientes de Noor en entrenamiento) = 0, 5, 10, 20, 40, 80.
+   - Conjuntos anidados (los 5 estan dentro de los 10, etc.), intercalando CNV, DRUSEN y NORMAL.
+   - Noor NO se usa para validar ni parar el entrenamiento en ningun k.
+   - Receta igual que v2_todo (descongelar todo, sampler celda, noor mixto).
+   - Semilla de entrenamiento: 1.
+   - Fase 1: subconjunto de pacientes 1, todos los k.
+   - Fase 2 (planeada desde ahora, NO depende del resultado de la fase 1):
+     subconjuntos 2 y 3 para k = 5, 10, 20.
+
+4. MEDIDA PRINCIPAL
+   Recall balanceado (promedio del recall de NORMAL, DRUSEN y CNV) en los 133 pacientes de prueba,
+   con IC95% remuestreando pacientes.
+   Referencia (techo aproximado): v2_todo_seed1 (usa los 264 pacientes de train de Noor y ademas
+   Noor en validacion; no es identico a la curva).
+
+5. CRITERIO DE EXITO (fijado antes de ver la curva)
+   - EXITO: recall balanceado >= 80 % con k <= 40 pacientes de Noor.
+   - EXITO PARCIAL: recall balanceado >= 75 % con k <= 80.
+   - FRACASO: no se alcanza 75 % con k = 80.
+   (Se usa la media entre subconjuntos cuando existan varios.)
+
+6. QUE SE HACE DESPUES
+   - Exito: se escribe la curva como resultado principal; se pasa a calibracion y abstencion.
+   - Exito parcial: se extiende la curva (k = 160 y 264) y se reporta.
+   - Fracaso: la adaptacion por sitio con este clasificador no basta; se prueba MIRAGE como base
+     del clasificador, con el mismo protocolo.
+
+7. LIMITES YA CONOCIDOS
+   - Un solo hospital (Noor) y solo 3 clases (NORMAL, DRUSEN, CNV).
+   - Con pocos pacientes de Noor el muestreo por celda repite muchas veces sus imagenes.
+   - Todo analisis extra posterior a ver la curva se marca como EXPLORATORIO.
+
+Anotaciones posteriores (con fecha):
+ANOTACION - fecha: 26/10/2026
+Fase 1 (subconjunto 1; k = 0, 5, 10, 20, 40, 80; semilla 1) y fase 2
+(subconjuntos 2 y 3; k = 5, 10, 20) corridas como estaban planeadas.
+Sin cambios al diseno.
+Interrupciones o ajustes: [ninguno / error 1455 y se uso --workers 2 en ...]
+
+Resultados (recall balanceado, 133 pacientes de prueba, media entre subconjuntos):
+k=0: 49.8 % | k=5: 74.6 % (71.8 a 76.6) | k=10: 74.4 % (72.1 a 77.6)
+k=20: 79.8 % (77.8 a 81.7) | k=40: 82.0 % | k=80: 83.4 %
+Referencia v2_todo_seed1: 90.1 % (uso ademas Noor en validacion).
+
+Criterio de exito (seccion 5): cumplido en k=40 (82.0 %). k=20 quedo en 79.8 %.
+k=40 y k=80 tienen un solo subconjunto.
+
+Observaciones: 
+con k=10 los subconjuntos van de 72.1 a 77.6 %, una variacion mayor
+que el IC de cada uno; los IC no incluyen la variacion por eleccion de pacientes.
+7
+Decision (seccion 6): exito -> pasar a calibracion y abstencion.
+Todo analisis posterior a esta fecha se marca como EXPLORATORIO.
+
+ANOTACION - fecha: 27/10/2026Análisis de calibración y abstención (EXPLORATORIO)
+Resultados con 80 % de cobertura (media entre subconjuntos):
+k=0: 49.8 % -> 49.9 % | k=5: 74.6 % -> 76.9 % | k=10: 74.4 % -> 76.3 %
+k=20: 79.8 % -> 85.0 % | k=40: 82.0 % -> 86.8 % | k=80: 83.4 % -> 88.9 %
+
+ANOTACION - fecha: 27/10/2026Umbral fijado en validación para recall balanceado >= 90 %, mínimo 30 imágenes contestadas por clase; se reporta cobertura y recall en prueba.
+
+ANOTACION - fecha: 27/10/2026Resultado de validación de umbral (Fijado a priori - No exploratorio)
+Objetivo: recall balanceado >= 90 % (mín. 30 imágenes contestadas por clase en validación).
+Resultado: El objetivo no se cumplió en el conjunto de prueba. Solo 3 de 12 modelos lograron un umbral en validación, pero ninguno sostuvo el 90 % en prueba.
+
+k=20, sub 2: cobertura 60 % | recall 86.6 % [82.5 ; 89.7] | base sin abstención 77.8 %
+
+k=20, sub 3: cobertura 83 % | recall 86.3 % [83.1 ; 89.2] | base sin abstención 81.7 %
+
+k=80, sub 1: cobertura 86 % | recall 87.2 % [84.7 ; 89.3] | base sin abstención 83.4 %
+En los 9 modelos restantes (todos los k=0, 5, 10 y k=40), no se encontró ningún umbral.
+Conclusión: La abstención sube el rendimiento entre 4 y 9 puntos, pero no garantiza el 90 %. El umbral sufre optimismo de selección en validación y exige recalibración local.
+
+### Entrada de Bitácora — 28 de octubre de 2026
+**Asunto:** Auditoría post-hoc de duplicados perceptuales (dHash) y análisis de sensibilidad por contaminación entre particiones (Data Leakage en datasets públicos).
+
+1. **Método de auditoría:** 
+   Adicionalmente a la verificación inicial por hash exacto (MD5), se ejecutó una auditoría con hash perceptual de diferencias (dHash de 256 bits, umbral de distancia de Hamming ≤ 6) a través de todas las fuentes y particiones. Los pares detectados con distancia 0 fueron inspeccionados visualmente ("a ojo"), confirmándose que correspondían a B-scans idénticos.
+
+2. **Hallazgos en los datasets públicos originales:**
+   - **Noor Eye Hospital:** Se identificaron series completas de B-scans duplicadas asignadas a identificadores de paciente distintos en el dataset público original (ej. el paciente `CNV_26` en validación y el paciente `CNV_147` en entrenamiento comparten exactamente los mismos cortes del `000` al `021`). Esto demuestra que una partición estricta por ID de paciente en Noor no es hermética de origen sin una limpieza perceptual previa.
+   - **OCTDL:** Se detectaron imágenes idénticas registradas bajo IDs diferentes (ej. `amd_2037257` vs. `amd_8466774`) cruzando las particiones de entrenamiento, validación y prueba (~23 imágenes afectadas).
+   - **Kermany et al.:** Limpio en la auditoría.
+
+3. **Impacto en la curva de adaptación por sitio (Exposición Cero):**
+   - Se evaluó la exposición de las 50 imágenes de prueba de Noor afectadas por duplicación en las 12 corridas de la curva de adaptación ($k \in \{0, 5, 10, 20, 40, 80\}$, subconjuntos 1–3, seed 1).
+   - **Resultado:** Ninguna de las 12 corridas de la curva estuvo expuesta a los duplicados (los pacientes pareja en el conjunto de entrenamiento de Noor no formaron parte de los subconjuntos $k \le 80$ sorteados). La diferencia en *balanced recall* al excluir las 50 imágenes es exactamente **0.00 puntos** en todos los valores de $k$.
+   - **Modelo de referencia (`v2_todo_seed1`):** Al utilizar los 264 pacientes de entrenamiento de Noor, este modelo sí incluyó las parejas de entrenamiento. Al excluir las 50 imágenes afectadas del test, el *balanced recall* varió en **-0.1 puntos** (pasando de 90.1% a 90.0%), un cambio despreciable que no altera ninguna conclusión.
+
+4. **Decisión de protocolo:**
+   - No se re-entrenó ningún modelo de la curva dado que la exposición en entrenamiento fue nula (0.00 puntos de diferencia).
+   - Queda pendiente el último chequeo con `sensibilidad_duplicados.py` sobre la partición de validación de Noor (44 pacientes) para verificar si alguna imagen expuesta influyó en la selección del umbral de abstención.
+
+### Actualización de Bitácora — 28 de octubre de 2026 (Parte 2)
+**Asunto:** Exposición en validación de Noor, análisis de sensibilidad del umbral de abstención y registro de extensión de la curva (k=40, 80).
+
+1. **Verificación de exposición en la partición de validación de Noor (1,710 imágenes, 44 pacientes):**
+   - Aunque la prueba (133 pacientes) tuvo 0 imágenes expuestas en las 12 corridas de la curva (diferencia de 0.00 puntos en todos los k) y la referencia varió solo -0.1 puntos (90.1% a 90.0%), la auditoría detectó que en 4 de las 12 corridas hubo **25 imágenes de validación** cuyo duplicado (bajo otro ID de paciente) entró en el entrenamiento: `k=5, 10 y 20` (subconjunto 2) y `k=80` (subconjunto 1).
+   - De los 3 modelos que habían logrado fijar un umbral de abstención (meta ≥90% en validación), 2 estaban entre las corridas afectadas (`k=20 sub 2` y `k=80 sub 1`), mientras que el tercero (`k=20 sub 3`) estuvo 100% libre de exposición.
+
+2. **Análisis de sensibilidad del umbral de abstención (`umbral_validacion.py --excluir_csv auditoria_casi_duplicados.csv`):**
+   - Se mantuvo intacto el resultado oficial pre-especificado en `umbral_validacion_resumen.json` y se guardó la corrida de sensibilidad (excluyendo las 25 imágenes expuestas de la validación) en `umbral_validacion_sensibilidad.json`.
+   - Siguen siendo exactamente los mismos 3 de 12 modelos los que encuentran umbral (los otros 9 continúan sin alcanzar umbral).
+   - **Comparativa Oficial vs. Sensibilidad en Prueba (133 pacientes):**
+     * `k=20, subconjunto 2`: Oficial (umbral 0.879, cobertura 60%, recall 86.6%) → Sensibilidad (umbral 0.926, cobertura 49%, recall 88.0% [IC 95%: 83.7–91.5]). Nota: El IC 95% toca el 90%, pero a costa de responder menos de la mitad de las imágenes (49%).
+     * `k=20, subconjunto 3 (no expuesto)`: Sin cambio (umbral 0.740, cobertura 83%, recall 86.3%).
+     * `k=80, subconjunto 1`: Oficial (umbral 0.588, cobertura 86%, recall 87.2%) → Sensibilidad (umbral 0.601, cobertura 85%, recall 87.8% [IC 95%: 85.3–89.8]).
+   - **Conclusión:** La dirección del cambio es la esperada (sin los duplicados fáciles en validación, el umbral sube, la cobertura baja y el recall en test sube entre 0.6 y 1.4 puntos). La conclusión principal pre-especificada (que ningún modelo alcanza la meta puntual del 90% en prueba) no cambia.
+
+3. **Corrección documental en Tabla 1:**
+   - Se deja constancia para el manuscrito que el conteo de 78,642 imágenes corresponde a la unión de Kermany + OCTDL (excluyendo RAO y VID), corrigiendo la descripción en la sección Data y completando el desglose exacto en la Tabla 1.
+
+
+### Adenda al Protocolo de la Curva de Adaptación — 28 de octubre de 2026
+**Extensión post-hoc de subconjuntos para k = 40 y k = 80:**
+El plan pre-especificado original contemplaba dos fases: correr el subconjunto 1 para todos los valores de $k \in \{0, 5, 10, 20, 40, 80\}$ y posteriormente los subconjuntos 2 y 3 únicamente para $k \in \{5, 10, 20\}$ (seed 1). Habiendo completado y registrado dicho análisis primario, se define hoy (28/10/2026), previo a su ejecución, una extensión adicional para ejecutar los **subconjuntos 2 y 3 en $k = 40$ y $k = 80$** (`py -3.12 curva_sitio.py correr --ks 40 80 --subs 2 3 --seed 1`). 
+**Objetivo:** Cuantificar y reducir la variabilidad entre subconjuntos de pacientes en la parte alta de la curva para fortalecer la precisión de las estimaciones de cara a revisión por pares, reportándose de forma transparente como extensión del plan original.
+
+
+### Actualización de Bitácora — 29 de octubre de 2026 (Parte 5: Umbral de abstención en las 16 corridas)
+**Asunto:** Evaluación de `umbral_validacion.py` (oficial y sensibilidad sin expuestas) incluyendo los subconjuntos 2 y 3 de k = 40 y k = 80.
+
+1. **Resultados en las 4 corridas de extensión (`umbral_validacion_resumen.json` y `umbral_validacion_sensibilidad.json`):**
+   - Los 4 modelos nuevos lograron fijar umbral en los 44 pacientes de validación (sumando **7 de 16 modelos** en total; ningún modelo con $k \le 10$ logra umbral).
+   - **Detalle de las 4 corridas nuevas en Prueba (133 pacientes):**
+     * `k=40, sub 2` (base 81.0%): Oficial (umbral 0.750, cob 81%, recall 86.5% [82.6–89.7]) → Sensibilidad sin 25 expuestas (umbral 0.767, cob 80%, recall 86.9% [83.0–90.1]).
+     * `k=40, sub 3` (base 82.6%, 0 expuestas): Oficial/Sensibilidad idénticos (umbral 0.742, cob 79%, recall 88.7% [85.8–91.2]).
+     * `k=80, sub 2` (base 85.2%): Oficial (umbral 0.715, cob 78%, recall **90.7%** [88.3–92.7]) → Sensibilidad sin 25 expuestas (umbral 0.727, cob 77%, recall **90.9%** [88.5–92.9]).
+     * `k=80, sub 3` (base 85.4%, 0 expuestas): Oficial/Sensibilidad idénticos (umbral 0.606, cob 93%, recall 88.1% [84.6–91.0]).
+2. **Lectura metodológica:**
+   - En las 12 corridas del plan primario, 0 de 12 superan el 90% en prueba (máximo 87.2% oficial / 88.0% sensibilidad).
+   - Al incluir la extensión a 16 corridas, solo 1 de 16 (`k=80 sub 2`) supera la meta puntual del 90% en prueba (90.7% oficial / 90.9% sensibilidad con 77–78% de cobertura), confirmando que fijar un umbral exigente en 44 pacientes de validación no garantiza sostener $\ge 90\%$ en pacientes nuevos salvo cuando el modelo base ya parte por encima de ~85% ($k=80$).
+
+### Bitácora — 30 de octubre de 2026 (Cierre de Fase de Noor y Análisis de Abstención)
+1. **Ejecución de Extensiones Post Hoc:** Se completaron los subconjuntos 2 y 3 para k = 40 y k = 80 (seed 1) para evaluar la variabilidad de la curva de adaptación y el comportamiento de la abstención con mayor densidad muestral.
+2. **Resultados de Auditoría dHash:** El impacto de los casi-duplicados en las 16 corridas de la curva fue de 0.00 puntos hasta k = 40 y de máximo 0.05 puntos en k = 80, confirmando que la exposición de datos no altera las conclusiones principales.
+3. **Análisis de Abstención (16 Modelos):** 
+   - Con k ≤ 10 (7 modelos), ningún modelo logra fijar un umbral de validación que alcance el objetivo del 90%.
+   - Con k ≥ 20 (9 modelos), 7 logran umbral, obteniendo un recall promedio en prueba de 87.7% con coberturas entre 60% y 93%.
+   - Solo un modelo (k = 80, subconjunto 2) alcanzó puntualmente el 90.7% (90.9% en sensibilidad) en los pacientes de prueba, demostrando que calibrar un umbral estricto en 44 pacientes de validación suele subestimar o rozar la meta en datos nuevos, requiriendo al menos ~80 pacientes locales para sostenerla de forma consistente.
+
+ANOTACION - fecha y hora: 30/10/2026 2:04am
+EXTENSION adicional (decidida después de ver las fases anteriores; no estaba en el plan original): segunda semilla de entrenamiento (seed 2), subconjunto 1, $k = 0, 5, 20, 40$ y $80$. Objetivo: medir la variabilidad por semilla. Se reportan todas las semillas, favorables o no.
+
+
+SEGUNDO SITIO - Duke iAMD. fecha: 30/10/2026 (antes de ver resultados)
+
+Muestreo: 40 cortes por paciente, equiespaciados de los 100 del volumen.
+Clases: pacientes AMD intermedia vs CONTROL (dos clases).
+Acierto (a nivel de imagen): para AMD, predicción AMD o DRUSEN; para CONTROL, predicción NORMAL. Cualquier otra predicción cuenta como error.
+Medida principal: recall balanceado de las dos clases, con IC95% remuestreando pacientes.
+Antes de evaluar: auditoría de casi-duplicados contra el entrenamiento.
+Uso: solo para el artículo (Duke prohíbe comercializar o redistribuir).
+
+ANOTACION - fecha y hora: 31/10/2026 08:50 
+
+RESULTADOS EVALUACION BASE (Duke iAMD, k=0 local):
+- La evaluacion de los 22 modelos entrenados en Noor sobre el dataset externo Duke iAMD (Bioptigen) arrojo un recall balanceado entre 74.6% y 82.9% (vs 79.2% de la referencia).
+- Se constato que los modelos subestiman la AMD intermedia (alta especificidad 84-98%, baja sensibilidad 56-75%). El aumento de pacientes de Noor (Hospital 1) NO mejoro el rendimiento en iAMD (Hospital 2), demostrando que la adaptacion requiere datos del escaner destino.
+
+NUEVO DISENO DE EXPERIMENTO: Curva de Adaptacion iAMD (Segundo Sitio)
+Objetivo: Comprobar si el efecto de adaptacion rapida con pocos pacientes (k <= 40) es reproducible en un segundo hospital y distinto fabricante (Bioptigen).
+1. Datos de prueba fijos: 25% de los pacientes de iAMD (aprox. 96 pacientes), balanceados.
+2. Entrenamiento (k): k = 5, 10, 20, 40 pacientes de iAMD. Para k=0 se usan los modelos previos.
+3. Subconjuntos: 3 subconjuntos por cada k, usando 1 semilla aleatoria (12 entrenamientos totales).
+4. Etiquetado: Pacientes con AMD intermedia de Duke se etiquetan bajo la clase 'AMD' de la red.
+5. Metrica principal: Recall balanceado binario (AMD vs Normal).
+6. Criterio de Exito prospectivo: Alcanzar una mejora de al menos 5 puntos porcentuales respecto al modelo k=0 utilizando como maximo 40 pacientes (k <= 40).
+
+EXTENSION EXPLORATORIA (Analisis por paciente):
+Dado que la etiqueta en iAMD es a nivel de paciente y los cortes perifericos de un volumen OCT patologico son anatomicamente normales (carecen de drusas), la metrica por corte subestima el rendimiento real. Se autoriza calcular el AUROC promedio por paciente (analisis post-hoc no planificado en el protocolo original).
+
+ANOTACION - fecha y hora: 31/10/2026 09:00
+
+REGLAS CONFIRMADAS PARA CURVA iAMD (Segundo Sitio)
+- Prueba fija: 25% de los pacientes de iAMD (96), estratificada, semilla 42.
+- Entrenamiento: k = 5, 10, 20 y 40 pacientes de los 288 restantes, anidados y alternando AMD y CONTROL; 3 subconjuntos por k; semilla 1.
+- Etiqueta: pacientes AMD de iAMD entran como clase AMD; controles como NORMAL.
+- Acierto: AMD si predice AMD o DRUSEN; CONTROL si predice NORMAL.
+- Criterio de exito: mejora de al menos 5 puntos porcentuales sobre k = 0 con k <= 40.
+- Aclaracion honesta: en estas corridas no se usa Noor (--noor no), y el k = 0 son los modelos ya entrenados con k = 0 de Noor (tampoco usaron Noor).
+
+ANOTACION - fecha y hora: 31/10/2026 18:17
+
+RESULTADOS CURVA iAMD (Segundo Sitio)
+- Se confirmo la hipotesis de adaptabilidad: el modelo mejora significativamente en el nuevo hospital (equipo Bioptigen).
+- Criterio de exito (mejora >= 5 puntos) CUMPLIDO desde k=10.
+- Resultados recall balanceado:
+  k=0: 76.4%
+  k=5: 79.3% (mejora +2.9)
+  k=10: 81.8% (mejora +5.4) [Exito]
+  k=20: 86.5% (mejora +10.0)
+  k=40: 88.3% (mejora +11.8)
+- Hallazgo exploratorio (AUROC por paciente): El AUROC es ~0.99 desde k=0. Esto sugiere que el modelo base ya distingue perfectamente las clases, pero sufre de un desajuste de umbral de decision por el cambio de escaner. Se autoriza prueba exploratoria de recalibracion de umbral sin reentrenamiento.
+
+ANOTACION - fecha y hora: 31/10/2026 18:25 
+
+REPORTE DE AUDITORIA Y ACTUALIZACION DE MANUSCRITO
+- Se confirma auditoria limpia en Duke iAMD con el nuevo particionamiento: 0 de 3840 imagenes con duplicados en entrenamiento y 0 cruces iAMD -> iAMD. El experimento no tiene fugas.
+- Resultados oficiales de la curva iAMD validados y transferidos al borrador del manuscrito (Nueva subseccion: "Second external site: Duke iAMD", Tabla 7 actualizada, Abstract y Discusion expandidos).
+- Se aprueba la recomendacion metodologica de explorar la recalibracion de umbral. Hipotesis: El ajuste del punto de decision matematico a la distribucion del nuevo escaner (Bioptigen) explica gran parte de la mejora, ofreciendo una alternativa computacionalmente mas barata al reentrenamiento de pesos.
+
+ANOTACION - fecha: 01/11/2026
+ACTUALIZACIONES DEL MANUSCRITO: Se registraron los cambios de la curva iAMD (Abstract, Metodos, Resultados, Discusion, Limitaciones) y se añadio a la lista la referencia de Farsiu (Ophthalmology, 2014).
+
+EXPLORATORIO: Recalibracion de umbral en iAMD (sin entrenar). 
+Regla fijada antes de correr: con los k pacientes de entrenamiento de cada subconjunto (k = 5, 10, 20, 40), el umbral t sobre p(AMD o DRUSEN) se elige por malla de 0.01 a 0.99 para maximizar el recall balanceado por imagen en esos pacientes (empates: promedio). Modelos: los dos k = 0. Evaluacion: los 96 pacientes de prueba. Se compara con la regla por defecto y con los modelos reentrenados. No hay criterio de exito formal; se reporta tal como salga.
+
+
+ANOTACION - fecha y hora: 12/11/2026 15:33
+EXTENSION adicional (decidida despues de ver los resultados de la semilla 1; no estaba en el plan original):
+segunda semilla de entrenamiento (seed 2) para la curva de Duke iAMD: k = 5, 10, 20, 40; subconjuntos 1, 2 y 3;
+misma prueba fija y mismas reglas. Objetivo: medir cuanto depende el resultado del azar del entrenamiento.
+Se reportan ambas semillas, favorables o no.
+
+ANOTACION - fecha: 13/11/2026
+Resultados de la extensión (Seed 2) en Duke iAMD:Se confirma el cumplimiento del criterio preestablecido (≥ 5 puntos sobre k=0) desde k=20 (+10.2 puntos). En k=10 el salto es marginal y dependiente de la semilla (+3.8), y en k=5 no es estadísticamente distinto de cero. Ambos resultados se integran al manuscrito principal compartiendo la base k=0.

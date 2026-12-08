@@ -1,0 +1,69 @@
+PROTOCOLO DE LA PRUEBA EXTERNA CON AROI  (borrador para revisar con el Dr. Joel)
+
+Fecha en que se fija este protocolo: 20 / 10 / 2026     (anotarla ANTES de correr prueba_aroi.py)
+Quien lo fija: ______________________      Revisado por: ______________________
+
+1. OBJETIVO
+Medir, en un hospital que el clasificador nunca vio, (a) que responde ante B-scans con lesion anotada y
+(b) si su Grad-CAM se concentra en la lesion mas que en el tejido retiniano promedio.
+Es una prueba parcial. No valida el modelo clinicamente ni demuestra por si sola que "lee lesiones".
+
+2. DATOS
+AROI (Zeiss Cirrus; pacientes con AMD neovascular). Se usan todos los splits (train, val, test) porque
+ninguno entro al entrenamiento del clasificador. El paciente 14 ya fue descartado por los autores.
+Ningun B-scan de AROI se usa para entrenar nada.
+(Si mas adelante AROI se usara para ensenar segmentacion, esta prueba pasaria a usar solo el split test y
+este protocolo se actualizaria con fecha.)
+
+3. DEFINICIONES (fijadas por defecto en la fecha de arriba; si el Dr. Joel propone cambios ANTES de la
+   primera corrida, se actualiza este documento con nueva fecha)
+- Lesion = pixeles marcados como quiste, PED o SRF en la mascara (valores 115, 138, 161).
+- B-scan "con lesion" = la lesion ocupa al menos 0.2% de la imagen (--min_frac 0.002).
+- Respuesta del modelo = clase con mayor probabilidad entre las 7.
+- Todas las imagenes se redimensionan a 224x224, igual que en el entrenamiento.
+
+4. MEDIDAS PRINCIPALES (fijadas)
+P1. Proporcion de B-scans con lesion clasificados como CNV.
+P2. Enriquecimiento del Grad-CAM: densidad de Grad-CAM dentro de la lesion dividida por su densidad en toda
+    la retina (capas retinianas + lesion). Valor 1 = sin preferencia. Se reporta la mediana.
+    Grad-CAM de la clase predicha, capa layer4.
+MEDIDAS SECUNDARIAS
+S1. Proporcion clasificada como CNV o AMD.
+S2. Porcentaje de B-scans cuyo punto maximo de Grad-CAM cae dentro de la lesion (dilatada 8 pixeles a
+    224x224), comparado con el que se esperaria por azar dentro de la retina.
+S3. Reparto completo por clase y los B-scans sin lesion (solo como contexto).
+Sobre la clase AMD: en AROI todos los pacientes tienen AMD neovascular, que corresponde a la clase CNV de
+nuestro esquema. La medida principal cuenta solo CNV; la secundaria S1 cuenta CNV o AMD. Ambas salen de la
+misma corrida, no hace falta correr dos veces.
+
+ANALISIS DE SENSIBILIDAD (fijado desde ahora)
+Se repite cada modelo con umbral de lesion 0.1% y 0.5% (ademas del 0.2% principal). Se reportan las tres
+versiones juntas, sin importar el resultado. El umbral principal es 0.2% y no se cambia despues de ver datos.
+
+5. MODELOS
+Principal: v2_todo, semillas 1, 2 y 3 (se reportan las tres por separado, no solo la mejor).
+Referencia: v2_control_seed1 (solo layer4) y el modelo designado previamente (exp7_seed2).
+
+6. ESTADISTICA
+Intervalos de confianza al 95% por remuestreo de PACIENTES (2000 repeticiones), porque los cortes de un
+mismo paciente no son independientes. No se usan umbrales de "aprobado"; se reportan valores e intervalos.
+
+7. REGLAS
+- No se cambian las medidas, los umbrales ni las definiciones despues de ver resultados.
+- Cualquier analisis adicional se reporta como EXPLORATORIO.
+- Los resultados se reportan completos, sean favorables o no.
+
+8. LIMITES CONOCIDOS
+Solo AMD neovascular (no hay normales ni otras enfermedades), un solo escaner (Cirrus; OCTID tambien es
+Cirrus, asi que no es un escaner totalmente nuevo), imagenes de un solo hospital, pocos pacientes (~24),
+Grad-CAM de baja resolucion (7x7 en layer4) y sin revision ciega de un especialista todavia.
+
+9. ANOTACIONES POSTERIORES (se agregan con fecha; nunca se borra lo anterior)
+Fecha: 20 / 10 / 2026
+- Ya se corrio la primera corrida oficial (v2_todo_seed1, umbral 0.2%) con las medidas P1, P2, S1 y S2 de este
+  protocolo, sin cambios.
+- Despues de ver esa corrida se agrego un CONTROL EXPLORATORIO (opcion --control_exploratorio): repite las
+  medidas de Grad-CAM contra la mascara de lesion de OTRO paciente, para saber si el enriquecimiento se debe
+  solo a que las lesiones suelen estar en la zona central de la macula. Se reporta como EXPLORATORIO, aparte
+  de las medidas fijadas.
+- Se agregaron las semillas 2 y 3 del control como referencia, antes de ver sus resultados.

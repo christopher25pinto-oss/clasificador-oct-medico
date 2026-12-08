@@ -1,0 +1,58 @@
+PROTOCOLO: EXPERIMENTO DE DOS ETAPAS CON AROI (borrador para revisar con el Dr. Joel)
+
+Fecha en que se fija este protocolo: 21 / 10 / 2026     (ANTES de entrenar la etapa 2 y de evaluar en test)
+Quien lo fija: ______________________      Revisado por: ______________________
+
+1. PREGUNTA
+Si ensenar a la red a segmentar lesiones (quiste, PED, SRF) y capas con mascaras de AROI, antes de
+clasificar, cambia (a) lo que responde en pacientes nuevos de AROI y (b) donde cae su Grad-CAM.
+Este experimento NO reemplaza el resultado externo ya obtenido con todo AROI (protocolo_aroi.txt), que se
+mantiene como esta. Es un experimento aparte.
+
+2. DATOS Y DIVISION (por paciente, la oficial de AROI)
+- Etapa 1 (segmentacion): AROI train (14 pacientes, 721 cortes) y AROI val (2 pacientes, 64 cortes).
+  El split TEST (7 pacientes, 320 cortes) no se lee ni se copia para entrenar (preparar_aroi_etapa1.py).
+- Etapa 2 (clasificacion): los mismos datos de siempre (Kermany, OCTDL, OCTID, Noor mixto). AROI no entra.
+- Evaluacion: SOLO AROI test (7 pacientes), con prueba_aroi.py --splits test, para TODOS los modelos
+  comparados, incluidas las referencias (reevaluadas en test), de modo que la comparacion sea justa.
+
+3. MODELOS
+Etapa 1: DeepLabV3 con encoder ResNet50 inicializado con ImageNet, 8 clases (capas + quiste, PED, SRF),
+  semilla 1, una sola corrida; parada por perdida de validacion (solo 2 pacientes: sera ruidosa).
+Etapa 2, dos ramas, tres semillas cada una (6 entrenamientos), todas con el MISMO encoder de la etapa 1:
+  A) etapa2_todo:   entrenar_v2.py --encoder_pt <encoder> --descongelar todo
+  B) etapa2_layer4: entrenar_v2.py --encoder_pt <encoder> --descongelar layer4 --lr_backbone 1e-5
+     (B conserva casi intacto lo aprendido en la etapa 1; A lo puede "olvidar" al entrenar toda la red)
+Referencias (reevaluadas solo en test): v2_todo semillas 1-3, v2_control_seed1 y exp7_seed2.
+
+4. MEDIDAS (las mismas del protocolo anterior; definiciones sin cambios)
+Principales: P1 proporcion clasificada como CNV; P2 enriquecimiento del Grad-CAM en la lesion.
+Secundarias: S1 CNV o AMD; S2 punto maximo del Grad-CAM dentro de la lesion frente al azar.
+Umbral de lesion 0.2% de la imagen. IC95% por remuestreo de pacientes (solo 7: se esperan intervalos anchos).
+Verificacion de seguridad (no es el objetivo): Noor balanceado y F1 macro interno de las ramas nuevas, para
+comprobar que ensenar lesiones no empeoro la clasificacion general.
+
+5. REGLA PARA INTERPRETAR (fijada ahora)
+Se considerara evidencia A FAVOR solo si la mejora frente a las referencias aparece en las tres semillas y en
+las dos medidas de Grad-CAM (P2 y S2). Una mejora en una sola semilla o en una sola medida se reporta como
+NO CONCLUYENTE. Si los intervalos se solapan ampliamente, se reporta que con 7 pacientes no se puede distinguir.
+
+6. REGLAS
+- No se cambian medidas, umbrales ni ramas despues de ver resultados.
+- Se reportan todas las semillas y ramas, favorables o no.
+- Todo analisis adicional se reporta como EXPLORATORIO.
+
+7. LIMITES CONOCIDOS
+- Los pacientes de train, val y test de AROI son del mismo hospital y escaner (Cirrus): este test ya NO es un
+  "hospital nuevo", solo "pacientes nuevos" de un hospital visto en la etapa 1.
+- Solo AMD neovascular: no ensena nada sobre ERM, RVO ni drusas; no hay normales (no hay especificidad).
+- Un solo encoder de etapa 1 (no se mide su variabilidad); validacion de etapa 1 con solo 2 pacientes.
+- Con 7 pacientes de test, solo se podran detectar diferencias grandes.
+
+8. ANOTACIONES POSTERIORES (con fecha; nunca se borra lo anterior)
+Fecha: 21 / 10 / 2026
+- propuesto antes de ver el resultado, pero no registrado por escrito.
+- mejor época 6, Dice PED 0.56, SRF 0.41, quiste 0.00.
+- Resultado: la regla de interpretación no se cumplió; se reporta como no concluyente. Control de seguridad (Noor y F1 interno): sin pérdida.
+- Análisis exploratorios de resolución del Grad-CAM (capa layer3 y entrada de 448), agregados después de ver los resultados por tamaño de lesión: no mostraron mejora consistente.
+- Análisis exploratorio por tamaño de lesión (tamano_lesion.py), agregado después de ver los resultados.

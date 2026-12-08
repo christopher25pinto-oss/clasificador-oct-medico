@@ -1,0 +1,54 @@
+PROTOCOLO: PRUEBA DE OCLUSION CON AROI  (borrador para revisar con el Dr. Joel)
+
+Fecha en que se fija este protocolo: 21 / 10 / 2026     (ANTES de correr prueba_oclusion.py)
+Quien lo fija: ______________________      Revisado por: ______________________
+
+1. PREGUNTA
+Cuando se borra la lesion que el especialista marco, ¿cae la probabilidad de CNV mas que cuando se borra un area
+igual de retina sana? Es una prueba por intervencion que complementa al Grad-CAM. No demuestra por si sola que el
+modelo "razone por anatomia".
+
+2. DATOS Y MODELOS
+AROI completo (23 pacientes; todos con AMD neovascular, Zeiss Cirrus). Solo modelos que NUNCA vieron AROI:
+  Principal: v2_todo, semillas 1, 2 y 3 (se reportan por separado).
+  Referencia: v2_control, semillas 1, 2 y 3, y exp7_seed2.
+No se usan los modelos de la etapa 2 (aprendieron con AROI train y val).
+
+3. PROCEDIMIENTO (fijado)
+- Imagenes y mascaras a 224x224, igual que en el entrenamiento.
+- Lesion = pixeles de quiste, PED o SRF. B-scan "con lesion" = la lesion ocupa al menos 0.2% de la imagen.
+- Mascara de borrado = la lesion agrandada 2 pixeles (a 224x224).
+- Relleno: promedio gaussiano normalizado de los vecinos NO borrados (suave, sin el moteado propio del OCT).
+- CONTROL: una zona con la misma forma y el mismo tamano que la mascara, desplazada a otro lugar de la retina
+  sana (al menos 90% sobre capas retinianas sin lesion) y sin tocar la lesion. Mismo relleno.
+- Si no hay lugar para el control, esa imagen se excluye del analisis principal. Se reporta cuantas se pierden
+  (las lesiones muy grandes tienden a quedar sin control: posible sesgo hacia lesiones chicas y medianas).
+
+4. MEDIDAS
+Principal: diferencia pareada por imagen entre (caida de P(CNV) al borrar la lesion) y (caida al borrar el control).
+IC95% remuestreando pacientes (2000 repeticiones).
+Secundarias: (a) entre las imagenes que el modelo clasificaba como CNV, porcentaje que cambia de clase y
+porcentaje que pasa a NORMAL, con lesion borrada y con control; (b) la diferencia principal por terciles de
+tamano de lesion.
+
+5. REGLA PARA INTERPRETAR (fijada ahora)
+Se considerara evidencia A FAVOR de que la zona anotada pesa mas que un area igual de retina sana solo si la
+diferencia principal es positiva y su IC95% excluye 0 en las tres semillas de v2_todo. En cualquier otro caso se
+reporta NO CONCLUYENTE.
+Una diferencia cercana a 0 no se interpretara como prueba de que el modelo use atajos de fondo (la AMD neovascular
+tiene otros signos que no se borran). Una diferencia positiva no se interpretara como razonamiento anatomico.
+Borrar la lesion no tiene por que producir NORMAL.
+
+6. REGLAS
+- No se cambian medidas, umbrales ni definiciones despues de ver resultados.
+- Todo analisis adicional se reporta como EXPLORATORIO. Se reportan todos los modelos, favorables o no.
+- Antes de interpretar, se revisan a ojo los ejemplos guardados para confirmar que el relleno se ve razonable.
+
+7. LIMITES CONOCIDOS
+Relleno suave que no imita el OCT real (el control usa el mismo, asi que comparte el artefacto); el control puede
+caer sobre otras estructuras relevantes; solo AMD neovascular y un escaner; la probabilidad de CNV depende de la
+calibracion del modelo; pocos pacientes (23).
+
+8. ANOTACIONES POSTERIORES (con fecha; nunca se borra lo anterior)
+Fecha: ____ / ____ / 2026
+-
