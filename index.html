@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clasificador OCT: ¿cuántos pacientes locales hacen falta?</title>
+<meta name="description" content="Estudio sobre cuántos pacientes etiquetados de un hospital nuevo recuperan el rendimiento de un clasificador de tomografía de coherencia óptica (OCT), y por qué las mitigaciones comunes no bastaron.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230B3C5D'/%3E%3Cpath d='M8 38 Q32 14 56 38' stroke='%23F2A33A' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --ink:#10212B; --muted:#4A6070; --panel:#EAF2F6; --line:#C9D8E1;
+  --navy:#0B3C5D; --teal:#1C7293; --amber:#F2A33A; --link:#165F7B; --hero-ink:#ffffff; --hero-muted:#BFD6E3;
+  --serif:Cambria,"Iowan Old Style",Georgia,"Times New Roman",serif;
+  --sans:Calibri,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0A1A24; --ink:#E6EEF3; --muted:#9DB3C2; --panel:#10293A; --line:#24435A; --link:#7CC4E0; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.125rem;line-height:1.6}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:2px}
+img{max-width:100%;height:auto;display:block}
+.wrap{width:min(68rem,100% - 2.5rem);margin-inline:auto}
+
+.top{background:var(--navy);color:var(--hero-ink)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;justify-content:space-between;padding-block:.9rem}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--hero-ink);text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.top nav a{color:var(--hero-muted);text-decoration:none;font-size:1rem}
+.top nav a:hover{color:#fff;text-decoration:underline}
+
+.hero{background:var(--navy);color:var(--hero-ink);padding-block:3.5rem 4rem}
+.hero h1{font-family:var(--serif);font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.12;margin:0 0 1.25rem;max-width:22ch;font-weight:700}
+.hero p{max-width:48rem;color:var(--hero-muted);font-size:1.25rem;margin:0 0 1.75rem}
+.hero .answer{display:flex;flex-wrap:wrap;gap:.5rem 2.5rem;align-items:baseline;color:var(--hero-ink)}
+.hero .answer strong{font-family:var(--serif);font-size:clamp(1.6rem,3.2vw,2.3rem);color:var(--amber);font-weight:700}
+.hero .answer span{font-size:1rem;color:var(--hero-muted)}
+
+.row{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1rem 3rem;padding-block:3.25rem;border-top:1px solid var(--line)}
+main .row:first-child{border-top:0}
+.row>h2{font-family:var(--serif);font-size:1.5rem;line-height:1.25;margin:0;font-weight:700;color:var(--navy)}
+@media (prefers-color-scheme: dark){.row>h2{color:#CFE5F0}}
+.row>div{max-width:46rem}
+@media (max-width:52rem){.row{grid-template-columns:minmax(0,1fr)}.row>div{max-width:none}}
+.row>div{min-width:0}
+.row p{margin:0 0 1rem}
+.row ul{padding-left:1.2rem;margin:0 0 1rem}
+.row li{margin-bottom:.7rem}
+
+.tablewrap{overflow-x:auto;margin:0 0 1.25rem}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:1.05rem}
+caption{text-align:left;color:var(--muted);font-size:.95rem;padding-bottom:.6rem}
+th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--panel);font-weight:700}
+tbody th{font-weight:700}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.last{font-weight:700}
+
+figure{margin:0 0 2.25rem}
+figure img{width:100%;background:#fff;border:1px solid var(--line);border-radius:4px}
+figcaption{color:var(--muted);font-size:.98rem;margin-top:.6rem}
+
+.dl{list-style:none;padding:0}
+.dl li{padding:.8rem 0;border-bottom:1px solid var(--line);margin:0}
+.dl li:first-child{border-top:1px solid var(--line)}
+.dl small{display:block;color:var(--muted);font-size:.95rem}
+code{font-family:Consolas,"Courier New",monospace;font-size:.95em;background:var(--panel);padding:.1em .35em;border-radius:3px}
+pre{background:var(--panel);padding:1rem;overflow-x:auto;border-radius:4px;font-size:.95rem;line-height:1.5;margin:0 0 1rem}
+pre code{background:none;padding:0}
+
+.notice{background:var(--panel);padding:1rem 1.25rem;border-radius:4px;margin:0 0 1rem}
+footer{background:var(--navy);color:var(--hero-muted);padding-block:2.5rem;font-size:1rem}
+footer a{color:#fff}
+footer p{margin:0 0 .5rem;max-width:48rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Clasificador OCT médico</a>
+    <nav aria-label="Secciones">
+      <a href="#resultados">Resultados</a>
+      <a href="#curvas">Curvas</a>
+      <a href="#limites">Lo que no funcionó</a>
+      <a href="#software">Software</a>
+      <a href="#descargas">Descargas</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <h1>¿Cuántos pacientes locales hacen falta para que un clasificador OCT funcione en un hospital nuevo?</h1>
+    <p>Un clasificador de tomografía de coherencia óptica entrenado con datos públicos rinde mucho peor en otro hospital. Medimos cuántos pacientes etiquetados del sitio nuevo recuperan el rendimiento y si las soluciones habituales pueden reemplazarlos.</p>
+    <div class="answer">
+      <div><strong>49.8 % a 81.9 %</strong><br><span>Noor, sin datos del sitio y con 40 pacientes</span></div>
+      <div><strong>76.4 % a 88.3 %</strong><br><span>Duke iAMD, otro equipo, con 40 pacientes</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="row" id="resultados">
+  <h2>Qué encontramos</h2>
+  <div>
+    <div class="tablewrap">
+      <table>
+        <caption>Recall balanceado en pacientes de prueba, según cuántos pacientes del sitio se añaden al entrenamiento.</caption>
+        <thead><tr><th scope="col">Sitio simulado</th><th scope="col">Pacientes de prueba</th><th scope="col">Sin datos del sitio</th><th scope="col">Con 20</th><th scope="col">Con 40</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Noor Eye Hospital</th><td class="num">133</td><td class="num">49.8 %</td><td class="num">79.8 %</td><td class="num last">81.9 %</td></tr>
+          <tr><th scope="row">Duke iAMD</th><td class="num">96</td><td class="num">76.4 %</td><td class="num">86.5–86.6 %</td><td class="num last">88.3–88.6 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Los primeros pacientes dan casi todo el salto: en Noor, 5 pacientes suben el recall balanceado unos 25 puntos. El criterio fijado de antemano (al menos 80 % con 40 pacientes o menos) se cumplió con 40.</li>
+      <li>Parte de la pérdida era un umbral mal calibrado. En iAMD el AUROC por paciente ya era 0.99 sin datos del sitio; reajustar solo el umbral recuperó 0.6–3.7 puntos y reentrenar sumó hasta 6.3 más.</li>
+      <li>El punto de partida sin datos locales no es estable: dos modelos entrenados igual dieron 49.8 % y 59.6 % en Noor.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="row" id="curvas">
+  <h2>Las curvas de adaptación</h2>
+  <div>
+    <figure>
+      <img src="imagenes/figura_noor_adaptacion.png" alt="Gráfico del recall balanceado en Noor según los pacientes de Noor añadidos al entrenamiento: sube de 49.8 % con 0 pacientes a 84.7 % con 80." width="1800" height="1150">
+      <figcaption>Noor. Cada punto es un subconjunto de pacientes, con intervalo de confianza del 95 % por remuestreo de pacientes de prueba. Los marcadores abiertos son extensiones decididas después de ver resultados. La referencia (*) usó todos los pacientes de entrenamiento y Noor para validar.</figcaption>
+    </figure>
+    <figure>
+      <img src="imagenes/figura_iamd_adaptacion.png" alt="Dos paneles: recall balanceado en Duke iAMD según los pacientes añadidos, y diferencia frente a cero pacientes con el criterio de cinco puntos." width="1850" height="900">
+      <figcaption>Duke iAMD, adquirido con otro equipo. A la izquierda, recall balanceado; a la derecha, la diferencia frente a k = 0 con su intervalo y el criterio de +5 puntos. Dos semillas de entrenamiento; la segunda se añadió después de ver la primera.</figcaption>
+    </figure>
+    <figure>
+      <img src="imagenes/figura_abstencion.png" alt="Recall balanceado frente a la cobertura de imágenes respondidas, para distintos números de pacientes del sitio." width="1800" height="1150">
+      <figcaption>Abstención por confianza (análisis exploratorio, ordenando las imágenes de prueba por confianza, por eso es optimista). Con umbral fijado en validación, solo 3 de 12 modelos tuvieron umbral y ninguno sostuvo el 90 % en prueba.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="row" id="limites">
+  <h2>Lo que no funcionó</h2>
+  <div>
+    <ul>
+      <li><strong>Adaptación de dominio.</strong> La adaptación de Fourier (FDA), una red adversaria de dominio (DANN) y una fuente adicional no mejoraron el rendimiento en Noor externo (55.3–61.5 % frente a 62.7 %).</li>
+      <li><strong>Preentrenar con segmentación.</strong> No mejoró la localización de la lesión: −2.64 puntos, con intervalo del 95 % de −10.31 a +4.30.</li>
+      <li><strong>Mapas de atención (Grad-CAM).</strong> Caen dentro de la lesión más que el azar (62 % frente a 32 %), pero borrar la lesión casi no cambió la predicción del modelo principal. No se demostró que el modelo use la anatomía de la lesión.</li>
+      <li><strong>Abstención por confianza.</strong> Alcanzó 86–87 % de recall frente a la meta de 90 %. Sin datos locales, la confianza del modelo no distingue sus errores.</li>
+    </ul>
+    <p>La conclusión práctica: antes del uso clínico hace falta validar, ajustar el umbral y reentrenar con datos del propio sitio.</p>
+  </div>
+</section>
+
+<section class="row" id="software">
+  <h2>Cómo se hizo</h2>
+  <div>
+    <p>El estudio se trabajó como un proyecto de software reproducible:</p>
+    <ul>
+      <li>Protocolos escritos y fechados antes de entrenar o evaluar, guardados en el repositorio.</li>
+      <li>Scripts de línea de comandos por etapa, en Python 3.12 y PyTorch 2.11.</li>
+      <li>Intervalos por remuestreo de pacientes, con semilla fija.</li>
+      <li>Cada análisis queda marcado como planificado, extensión o exploratorio, y una bitácora registra las corridas interrumpidas y los errores corregidos.</li>
+    </ul>
+    <pre><code>py -3.12 curva_sitio.py contar
+py -3.12 curva_sitio.py correr --ks 0 5 10 20 40 --subs 1 --seed 1
+py -3.12 curva_sitio.py analizar --ks 0 5 10 20 40 80 --subs 1 2 3 --seeds 1</code></pre>
+    <p>La demo en Streamlit del repositorio usa un modelo subido antes de estos experimentos.</p>
+  </div>
+</section>
+
+<section class="row" id="descargas">
+  <h2>Descargas y código</h2>
+  <div>
+    <ul class="dl">
+      <li><a href="https://github.com/christopher25pinto-oss/clasificador-oct-medico">Repositorio en GitHub</a><small>Código, protocolos, resultados y la demo en Streamlit.</small></li>
+      <li><a href="docs/poster_OCT_adaptacion_por_sitio.pptx">Póster del curso (PowerPoint)</a><small>A1 vertical, en español.</small></li>
+    </ul>
+    <p>El manuscrito está en preparación.</p>
+  </div>
+</section>
+
+<section class="row" id="datos">
+  <h2>Datos y límites</h2>
+  <div>
+    <p class="notice"><strong>Proyecto de investigación y docencia.</strong> No es un dispositivo médico y no debe usarse para diagnóstico. El estudio usa sitios simulados con datos públicos; no es una validación clínica.</p>
+    <p>No se redistribuyen imágenes. Los conjuntos vienen de sus fuentes originales: Kermany et al. (<em>Cell</em>, 2018), OCTDL (<em>Scientific Data</em>, 2024), OCTID, Noor Eye Hospital (Rasti et al., <em>IEEE TMI</em>, 2018), Duke iAMD (Farsiu et al., <em>Ophthalmology</em>, 2014; solo uso en investigación) y AROI (<em>Automatika</em>, 2021).</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Christopher Pinto Torres, Karol Naymarie Choque Pereyra y Joel Gustavo Rondón Rodriguez</strong></p>
+    <p>Facultad de Medicina Humana, Universidad Católica de Santa María, Arequipa, Perú.</p>
+    <p><a href="https://github.com/christopher25pinto-oss/clasificador-oct-medico">Ver el código en GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
