@@ -1,0 +1,244 @@
+{
+  "v2_curva_k0_s1_seed1": {
+    "sensibilidad": 0.6514869888475836,
+    "especificidad": 0.9604347826086956,
+    "balanceado": 0.8059608857281396,
+    "ic95": [
+      0.7876766930577667,
+      0.8249411926310779
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k0_s1_seed2": {
+    "sensibilidad": 0.5887546468401487,
+    "especificidad": 0.9232608695652174,
+    "balanceado": 0.756007758202683,
+    "ic95": [
+      0.7358579448386885,
+      0.7748747255774329
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k10_s1_seed1": {
+    "sensibilidad": 0.6486988847583643,
+    "especificidad": 0.8426086956521739,
+    "balanceado": 0.7456537902052691,
+    "ic95": [
+      0.7190327518868754,
+      0.7705666455476522
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k10_s2_seed1": {
+    "sensibilidad": 0.6401486988847583,
+    "especificidad": 0.9056521739130434,
+    "balanceado": 0.7729004363989009,
+    "ic95": [
+      0.7525631007434634,
+      0.793116182130646
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k10_s3_seed1": {
+    "sensibilidad": 0.5942379182156133,
+    "especificidad": 0.9356521739130435,
+    "balanceado": 0.7649450460643283,
+    "ic95": [
+      0.7466706435813925,
+      0.7837541066417173
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k20_s1_seed1": {
+    "sensibilidad": 0.6295539033457249,
+    "especificidad": 0.9317391304347826,
+    "balanceado": 0.7806465168902538,
+    "ic95": [
+      0.7601964836692191,
+      0.7993908842706609
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k20_s1_seed2": {
+    "sensibilidad": 0.5604089219330854,
+    "especificidad": 0.9347826086956522,
+    "balanceado": 0.7475957653143688,
+    "ic95": [
+      0.7287871697901128,
+      0.7675317913045956
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k20_s2_seed1": {
+    "sensibilidad": 0.6825278810408922,
+    "especificidad": 0.9358695652173913,
+    "balanceado": 0.8091987231291418,
+    "ic95": [
+      0.7907626269425277,
+      0.8272196494670137
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k20_s3_seed1": {
+    "sensibilidad": 0.6495353159851301,
+    "especificidad": 0.8658695652173913,
+    "balanceado": 0.7577024406012607,
+    "ic95": [
+      0.7346117137074848,
+      0.7801492750546974
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k40_s1_seed1": {
+    "sensibilidad": 0.6289962825278811,
+    "especificidad": 0.9556521739130435,
+    "balanceado": 0.7923242282204623,
+    "ic95": [
+      0.7734542364879594,
+      0.810826159523567
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k40_s1_seed2": {
+    "sensibilidad": 0.6415427509293681,
+    "especificidad": 0.9606521739130435,
+    "balanceado": 0.8010974624212057,
+    "ic95": [
+      0.7825051727329688,
+      0.8186494850054478
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k40_s2_seed1": {
+    "sensibilidad": 0.7071561338289963,
+    "especificidad": 0.9502173913043478,
+    "balanceado": 0.8286867625666721,
+    "ic95": [
+      0.8109703332170968,
+      0.8445213627415892
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k40_s3_seed1": {
+    "sensibilidad": 0.604182156133829,
+    "especificidad": 0.9854347826086957,
+    "balanceado": 0.7948084693712623,
+    "ic95": [
+      0.7777228200050167,
+      0.811458452752424
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k5_s1_seed1": {
+    "sensibilidad": 0.7448884758364313,
+    "especificidad": 0.9113043478260869,
+    "balanceado": 0.828096411831259,
+    "ic95": [
+      0.8079489816384609,
+      0.845875859947863
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k5_s1_seed2": {
+    "sensibilidad": 0.6219330855018588,
+    "especificidad": 0.9817391304347826,
+    "balanceado": 0.8018361079683207,
+    "ic95": [
+      0.7858033326000509,
+      0.817692233569404
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k5_s2_seed1": {
+    "sensibilidad": 0.6878252788104089,
+    "especificidad": 0.8530434782608696,
+    "balanceado": 0.7704343785356392,
+    "ic95": [
+      0.7458235017732034,
+      0.7928129196361409
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k5_s3_seed1": {
+    "sensibilidad": 0.7002788104089219,
+    "especificidad": 0.9019565217391304,
+    "balanceado": 0.8011176660740262,
+    "ic95": [
+      0.7813563968054292,
+      0.8200783378205034
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k80_s1_seed1": {
+    "sensibilidad": 0.7536245353159852,
+    "especificidad": 0.9041304347826087,
+    "balanceado": 0.8288774850492969,
+    "ic95": [
+      0.8078291360728961,
+      0.8484319195792166
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k80_s1_seed2": {
+    "sensibilidad": 0.637546468401487,
+    "especificidad": 0.9482608695652174,
+    "balanceado": 0.7929036689833522,
+    "ic95": [
+      0.7746168729517791,
+      0.8107493946849252
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k80_s2_seed1": {
+    "sensibilidad": 0.6753717472118959,
+    "especificidad": 0.9104347826086957,
+    "balanceado": 0.7929032649102958,
+    "ic95": [
+      0.7733343388107862,
+      0.8120395602251342
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_curva_k80_s3_seed1": {
+    "sensibilidad": 0.7154275092936803,
+    "especificidad": 0.895,
+    "balanceado": 0.8052137546468401,
+    "ic95": [
+      0.7842386998083886,
+      0.8247316686429015
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  },
+  "v2_todo_seed1": {
+    "sensibilidad": 0.6104089219330855,
+    "especificidad": 0.9726086956521739,
+    "balanceado": 0.7915088087926296,
+    "ic95": [
+      0.7742590845736095,
+      0.8077686330213903
+    ],
+    "pacientes_amd": 269,
+    "pacientes_control": 115
+  }
+}

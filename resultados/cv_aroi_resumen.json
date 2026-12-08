@@ -1,0 +1,40 @@
+{
+  "layer4": {
+    "PUNTO MAXIMO en la lesion (%)  [PRINCIPAL]": {
+      "dif": -22.9957805907173,
+      "ic95": [
+        -32.86908823582041,
+        -13.225977511400433
+      ],
+      "pacientes_que_mejoran": 2,
+      "n_pacientes": 23
+    },
+    "Enriquecimiento Grad-CAM (media)": {
+      "dif": 0.2982558016877637,
+      "ic95": [
+        0.18420687709590877,
+        0.42378175875848734
+      ],
+      "pacientes_que_mejoran": 21,
+      "n_pacientes": 23
+    },
+    "Clasificado CNV o AMD (%)": {
+      "dif": 1.6877637130801688,
+      "ic95": [
+        -1.9744589697104593,
+        5.20076923076922
+      ],
+      "pacientes_que_mejoran": 11,
+      "n_pacientes": 23
+    },
+    "Clasificado CNV (%)": {
+      "dif": -36.60337552742616,
+      "ic95": [
+        -49.4968021268616,
+        -24.83401450147631
+      ],
+      "pacientes_que_mejoran": 0,
+      "n_pacientes": 23
+    }
+  }
+}
